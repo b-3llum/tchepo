@@ -5,7 +5,7 @@
 <h1 align="center">Tchepo</h1>
 
 <p align="center">
-  Bot Discord nocturne — culture Nouchi, ambiance 3h du mat.
+  Bot Discord djorobite.
 </p>
 
 ---
