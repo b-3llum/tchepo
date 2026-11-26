@@ -11,8 +11,11 @@ import ghost from "./commands/ghost.js";
 import blackout from "./commands/blackout.js";
 import affabulateur from "./commands/affabulateur.js";
 import proces from "./commands/proces.js";
+import heure from "./commands/heure.js";
+import setup from "./commands/setup.js";
 import voiceStateUpdate from "./events/voiceStateUpdate.js";
 import messageCreate from "./events/messageCreate.js";
+import guildCreate from "./events/guildCreate.js";
 
 dotenv.config();
 
@@ -29,7 +32,7 @@ const client = new Client({
 });
 
 const commands = new Collection<string, BotCommand>();
-for (const cmd of [ghost, blackout, affabulateur, proces]) {
+for (const cmd of [ghost, blackout, affabulateur, proces, heure, setup]) {
   commands.set(cmd.data.name, cmd);
 }
 
@@ -67,5 +70,7 @@ client.on(Events.VoiceStateUpdate, (oldState, newState) =>
 );
 
 client.on(Events.MessageCreate, (message) => messageCreate.execute(message));
+
+client.on(Events.GuildCreate, (guild) => guildCreate.execute(guild));
 
 client.login(config.token);

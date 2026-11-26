@@ -1,6 +1,6 @@
 import { Message } from "discord.js";
+import { getGuildConfig } from "../types/index.js";
 
-const AFFABULATEUR_ROLE_ID = process.env.AFFABULATEUR_ROLE_ID!;
 const TAUNT_CHANCE = 0.2;
 
 const TAUNTS: string[] = [
@@ -30,7 +30,10 @@ export default {
     const member = message.member;
     if (!member) return;
 
-    if (!member.roles.cache.has(AFFABULATEUR_ROLE_ID)) return;
+    const guildConf = getGuildConfig(message.guildId!);
+    if (!guildConf) return;
+
+    if (!member.roles.cache.has(guildConf.affabulateurRoleId)) return;
 
     if (Math.random() > TAUNT_CHANCE) return;
 

@@ -6,9 +6,7 @@ import {
   VoiceChannel,
 } from "discord.js";
 import type { BotCommand } from "../types/index.js";
-
-const SHADOW_VC_ID = process.env.SHADOW_VC_ID!;
-const FALLBACK_VC_ID = process.env.FALLBACK_VC_ID!;
+import { getGuildConfig } from "../types/index.js";
 
 const command: BotCommand = {
   data: new SlashCommandBuilder()
@@ -22,7 +20,12 @@ const command: BotCommand = {
     await interaction.deferReply({ ephemeral: true });
 
     const guild = interaction.guild!;
-    const shadowChannel = guild.channels.cache.get(SHADOW_VC_ID);
+    const guildConf = getGuildConfig(guild.id);
+    if (!guildConf) {
+      await interaction.editReply("Ce serveur n'est pas configuré.");
+      return;
+    }
+    const shadowChannel = guild.channels.cache.get(guildConf.shadowVcId);
 
     if (!shadowChannel || !shadowChannel.isVoiceBased()) {
       await interaction.editReply(
@@ -42,7 +45,7 @@ const command: BotCommand = {
     const movePromises = membersInChannel.map(async (member) => {
       try {
         await member.voice.setChannel(
-          FALLBACK_VC_ID,
+          guildConf.fallbackVcId,
           "Blackout : évacuation d'urgence"
         );
         movedCount++;

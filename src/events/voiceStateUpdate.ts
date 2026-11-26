@@ -1,15 +1,17 @@
 import { VoiceState, PermissionsBitField } from "discord.js";
-
-const SHADOW_VC_ID = process.env.SHADOW_VC_ID!;
+import { getGuildConfig } from "../types/index.js";
 
 export default {
   name: "voiceStateUpdate",
 
   async execute(oldState: VoiceState, newState: VoiceState): Promise<void> {
+    const guildConf = getGuildConfig(oldState.guild.id);
+    if (!guildConf) return;
+
     const userId = oldState.id;
     const leftShadow =
-      oldState.channelId === SHADOW_VC_ID &&
-      newState.channelId !== SHADOW_VC_ID;
+      oldState.channelId === guildConf.shadowVcId &&
+      newState.channelId !== guildConf.shadowVcId;
 
     if (!leftShadow) return;
 

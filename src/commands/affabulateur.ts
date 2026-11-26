@@ -9,8 +9,8 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import type { BotCommand } from "../types/index.js";
+import { getGuildConfig } from "../types/index.js";
 
-const AFFABULATEUR_ROLE_ID = process.env.AFFABULATEUR_ROLE_ID!;
 const VOTE_DURATION_MS = 60_000;
 
 const command: BotCommand = {
@@ -33,6 +33,11 @@ const command: BotCommand = {
     ),
 
   async execute(interaction: ChatInputCommandInteraction): Promise<void> {
+    const guildConf = getGuildConfig(interaction.guildId!);
+    if (!guildConf) {
+      await interaction.reply({ content: "Ce serveur n'est pas configuré.", ephemeral: true });
+      return;
+    }
     const target = interaction.options.getMember("accusé") as GuildMember | null;
     const reason =
       interaction.options.getString("raison") ?? "Aucune raison fournie. Le peuple jugera.";
@@ -160,7 +165,7 @@ const command: BotCommand = {
       if (guilty) {
         try {
           await target.roles.add(
-            AFFABULATEUR_ROLE_ID,
+            guildConf.affabulateurRoleId,
             `Reconnu coupable d'affabulation par vote populaire (accusé par ${interaction.user.tag})`
           );
         } catch (error) {

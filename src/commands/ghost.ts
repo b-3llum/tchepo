@@ -7,9 +7,7 @@ import {
   VoiceChannel,
 } from "discord.js";
 import type { BotCommand } from "../types/index.js";
-
-const SHADOW_VC_ID = process.env.SHADOW_VC_ID!;
-const FALLBACK_VC_ID = process.env.FALLBACK_VC_ID!;
+import { getGuildConfig } from "../types/index.js";
 
 const command: BotCommand = {
   data: new SlashCommandBuilder()
@@ -52,6 +50,13 @@ const command: BotCommand = {
     }
 
     const guild = interaction.guild!;
+    const guildConf = getGuildConfig(guild.id);
+    if (!guildConf) {
+      await interaction.reply({ content: "Ce serveur n'est pas configuré.", ephemeral: true });
+      return;
+    }
+    const SHADOW_VC_ID = guildConf.shadowVcId;
+    const FALLBACK_VC_ID = guildConf.fallbackVcId;
 
     if (sub === "pull") {
       if (!target.voice.channelId) {
